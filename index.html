@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inventário NPEC</title>
+<meta name="theme-color" content="#141414">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#141414,#f3eeea);--mut:light-dark(#5d5d5d,#b3aaa4);--line:light-dark(#e2e2e2,#3a302b);--card:light-dark(#f6f6f4,#1d1613);--acc:light-dark(#e8400f,#ff6a3d);--ok:light-dark(#137a3a,#4cc27a);--warn:light-dark(#a86400,#f0b04a);--bad:light-dark(#b3261e,#ff7a70);--blue:light-dark(#1f5fbf,#7fb0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Roboto Condensed","Arial Narrow",system-ui,sans-serif;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+header{background:#141414;color:#fff;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header h1{font-size:28px;font-weight:800;flex:1 1 auto}
+header h1 span{color:#ff5a2a}
+.pill{border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;background:#2b2b2b;color:#fff;border:0;min-height:36px}
+.pill.on{background:#137a3a}.pill.off{background:#b3261e}.pill.pend{background:#a86400}
+nav{display:flex;background:var(--acc);overflow-x:auto}
+nav button{flex:1 0 auto;background:none;border:0;color:#fff;padding:12px 18px;font-weight:700;min-height:48px;font-size:16px;border-bottom:4px solid transparent}
+nav button[aria-selected=true]{border-bottom-color:#fff;background:rgba(0,0,0,.14)}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,select,textarea{background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px 12px;min-height:48px;font-size:16px;width:100%}
+textarea{min-height:90px}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);outline:none}
+.big{font-size:19px;min-height:56px}
+.btn{border:0;border-radius:10px;padding:10px 16px;min-height:48px;font-weight:700;background:var(--card);border:2px solid var(--line)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn.sm{min-height:40px;padding:6px 12px;font-size:14px}
+.grow{flex:1 1 220px}
+.list{display:grid;gap:10px;margin-top:12px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px;text-align:start;width:100%}
+.item:hover{border-color:var(--mut)}
+.item b{font-size:17px}
+.item .meta{grid-column:1/-1;color:var(--mut);font-size:14px}
+.chip{display:inline-block;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;white-space:nowrap;align-self:start}
+.c-pend{background:var(--line);color:var(--ink)}
+.c-ok{background:var(--ok);color:#fff}.c-mov{background:var(--blue);color:#fff}.c-nl{background:var(--bad);color:#fff}.c-bx{background:#555;color:#fff}.c-novo{background:var(--acc);color:#fff}.c-inc{background:var(--warn);color:#fff}
+.muted{color:var(--mut)}
+.small{font-size:14px}
+.ark{background:var(--card);border-radius:12px;padding:12px 14px;border:2px solid var(--line);margin:12px 0}
+.ark dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px 16px;margin:8px 0 0}
+.ark dt{font-size:13px;color:var(--mut)}.ark dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px 16px}
+label{display:block;font-size:14px;font-weight:600}
+label>input,label>select,label>textarea{display:block;margin-top:4px}
+label .req{color:var(--acc)}
+.chg input,.chg select{border-color:var(--blue)}
+.miss input,.miss select{border-color:var(--warn)}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.seg button{min-height:56px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-weight:700;padding:8px}
+.seg button[aria-pressed=true]{color:#fff}
+.seg button[data-v=ok][aria-pressed=true]{background:var(--ok);border-color:var(--ok)}
+.seg button[data-v=mov][aria-pressed=true]{background:var(--blue);border-color:var(--blue)}
+.seg button[data-v=nl][aria-pressed=true]{background:var(--bad);border-color:var(--bad)}
+.seg button[data-v=bx][aria-pressed=true]{background:#555;border-color:#555}
+.sec{margin-top:20px}
+.sec h3{font-size:22px;margin-bottom:8px}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:10px}
+.ph{position:relative;border-radius:10px;overflow:hidden;background:var(--card);aspect-ratio:1;border:2px solid var(--line);padding:0}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph span{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.65);color:#fff;font-size:12px;padding:3px 6px;text-align:start}
+.ph .q{position:absolute;top:6px;right:6px;background:var(--warn);color:#fff;border-radius:999px;font-size:11px;padding:2px 7px;bottom:auto;left:auto}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.stick{position:sticky;bottom:0;background:var(--bg);border-top:2px solid var(--line);padding:12px 0;margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0 16px}
+.hero div{background:var(--card);border-radius:12px;padding:12px}
+.hero b{display:block;font-family:"Roboto Condensed","Arial Narrow",system-ui,sans-serif;font-size:40px;line-height:1}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:20;padding:16px}
+.dlg>div{background:var(--bg);border-radius:14px;padding:18px;max-width:520px;width:100%}
+.viewer{position:fixed;inset:0;background:#000;z-index:30;display:flex;flex-direction:column}
+.viewer img{flex:1;object-fit:contain;width:100%;min-height:0}
+.viewer .row{padding:10px;background:#111;color:#fff}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#141414;color:#fff;padding:12px 18px;border-radius:10px;z-index:40;max-width:90vw}
+.hidden{display:none!important}
+table{border-collapse:collapse;width:100%}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:start}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+#scan{position:fixed;inset:0;background:#000;z-index:25;display:flex;flex-direction:column}
+#scan video{flex:1;min-height:0;width:100%;object-fit:cover}
+#scan .frame{position:absolute;left:12%;right:12%;top:18%;bottom:30%;border:4px solid rgba(255,255,255,.85);border-radius:18px;box-shadow:0 0 0 2000px rgba(0,0,0,.35);pointer-events:none}
+#scan .frame.hit{border-color:#4cc27a}
+#scan .bot{padding:12px;background:#111;color:#fff;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cfg{max-width:560px;margin:24px auto;display:grid;gap:12px}
+h1,h2,h3{font-weight:800}
+</style>
+</head>
+<body>
+<header>
+  <h1>Inventário <span>NPEC</span></h1>
+  <button class="pill" id="net" type="button">Conectando…</button>
+  <button class="pill" id="who" type="button">Conferente: —</button>
+</header>
+<nav role="tablist">
+  <button role="tab" data-t="busca" aria-selected="true">Buscar</button>
+  <button role="tab" data-t="local">Por local</button>
+  <button role="tab" data-t="prog">Progresso</button>
+  <button role="tab" data-t="exp">Envio</button>
+</nav>
+<main>
+  <section id="v-busca">
+    <button class="btn pri big" id="scan-open" type="button" style="width:100%;font-size:20px">Ler QR / código de barras</button>
+    <div class="row" style="margin-top:10px">
+      <input id="q" class="big grow" type="search" placeholder="Ou digite: QR, patrimônio, nº de série, tipo, modelo, sala…" autocomplete="off">
+    </div>
+    <div class="row" style="margin-top:10px">
+      <select id="f-emp" class="grow"><option value="">Todas as empresas</option><option value="EC">Engenharia Clínica</option><option value="RF">Refrigeração</option></select>
+      <select id="f-unid" class="grow"><option value="">Todas as unidades</option></select>
+      <select id="f-st" class="grow"><option value="">Qualquer situação</option><option value="pend">Não conferidos</option><option value="feito">Conferidos</option><option value="nl">Não localizados</option><option value="inc">Conferidos com campo faltando</option><option value="novo">Novos (não estavam no Arkmeds)</option></select>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <span id="count" class="muted small grow"></span>
+      <button class="btn" id="novo" type="button">+ Equipamento não cadastrado</button>
+    </div>
+    <div id="res" class="list"></div>
+    <button class="btn hidden" id="mais" type="button" style="margin-top:12px;width:100%">Mostrar mais</button>
+  </section>
+  <section id="v-local" class="hidden">
+    <div class="row"><select id="l-unid" class="big grow"><option value="">Escolha a unidade</option></select></div>
+    <div id="l-out" class="list"></div>
+  </section>
+  <section id="v-prog" class="hidden"></section>
+  <section id="v-exp" class="hidden">
+    <h2 style="font-size:34px">Dados e fotos vão para o seu Google Drive</h2>
+    <p>Cada conferência vira uma linha na planilha "NPEC Inventário" e as fotos ficam na pasta "NPEC Inventário - Fotos", uma subpasta por equipamento. O envio é automático quando há internet.</p>
+    <div class="row">
+      <button class="btn pri" id="sync" type="button">Sincronizar agora</button>
+      <button class="btn" id="csv" type="button">Baixar CSV</button>
+      <button class="btn" id="json" type="button">Baixar backup (JSON)</button>
+      <button class="btn" id="cfg-open" type="button">Configurar envio</button>
+    </div>
+    <p id="exp-msg" class="muted small"></p>
+    <div id="exp-info" class="ark"></div>
+  </section>
+  <section id="v-cfg" class="hidden"><div class="cfg">
+    <h2 style="font-size:30px">Configurar envio para o Google</h2>
+    <p class="muted">O jeito mais fácil é ler com a câmera do tablet o QR que aparece ao abrir o endereço do script no computador. Ou cole aqui:</p>
+    <label>Endereço do app da Web (script.google.com…)<input id="cfg-u" autocomplete="off"></label>
+    <label>Chave<input id="cfg-k" autocomplete="off"></label>
+    <button class="btn pri" id="cfg-save" type="button">Salvar</button>
+  </div></section>
+  <section id="v-ficha" class="hidden"></section>
+</main>
+<div id="scan" class="hidden"><video playsinline muted></video><div class="frame"></div><div class="bot"><span id="scan-msg" class="grow"></span><button class="btn" id="scan-x" type="button">Fechar</button></div></div>
+<div id="dlg" class="dlg hidden"><div><p id="dlg-t"></p><input id="dlg-i" class="hidden"><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="dlg-n" type="button">Cancelar</button><button class="btn pri" id="dlg-y" type="button">OK</button></div></div></div>
+<div id="viewer" class="viewer hidden"><img id="v-img" alt=""><div class="row"><span id="v-cap" class="grow"></span><button class="btn sm" id="v-del" type="button" style="background:#b3261e;color:#fff;border:0">Tirar foto</button><button class="btn sm" id="v-x" type="button">Fechar</button></div></div>
+<div id="toast" class="toast hidden"></div>
+<script src="app.js"></script>
+</body>
+</html>
