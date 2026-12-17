@@ -116,7 +116,7 @@ function search(){
   $('#mais').classList.toggle('hidden',out.length<=shown);
 }
 let qt;$('#q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(()=>{shown=60;const v=$('#q').value.trim();
-  if(/^https?:\/\//i.test(v)||/^QR\s*\d+$/i.test(v)){const h=findCode(v);if(h.length===1){openFicha('A'+h[0].id);return}}
+  if(/^https?:\/\//i.test(v)||/^QR\s*\d+$/i.test(v)||/^\d{6}$/.test(v)){const h=findCode(v);if(h.length===1){openFicha('A'+h[0].id);return}}
   search()},250)});
 ['#f-emp','#f-unid','#f-st'].forEach(s=>$(s).addEventListener('change',()=>{shown=60;search()}));
 $('#mais').onclick=()=>{shown+=60;search()};
@@ -125,6 +125,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('.item[data-id]
 /* ---------- códigos ---------- */
 function findCode(v){
   v=String(v).trim();const dig=s=>norm(s).replace(/[^0-9A-Z]/g,'');const nd=dig(v);
+  const idm=v.match(/^0*(\d{1,6})$/);if(idm&&v.length===6&&BY[+idm[1]])return [BY[+idm[1]]];
+  const idu=v.match(/^https?:.*?(\d{6})\/?$/);if(idu&&BY[+idu[1]])return [BY[+idu[1]]];
   let hit=EQ.filter(e=>[e.qr,e.tag,e.ns,e.pat].some(f=>f&&dig(f)===nd));
   if(!hit.length){const m=v.match(/QR\s*0*(\d+)/i);if(m)hit=EQ.filter(e=>(e.qr&&dig(e.qr)==='QR'+m[1].padStart(6,'0'))||(e.tag&&dig(e.tag).includes(m[1].padStart(6,'0'))))}
   if(!hit.length&&/^https?:/i.test(v)){const m=v.match(/(\d+)\/?(?:[?#].*)?$/);if(m&&BY[m[1]])hit=[BY[m[1]]]}
